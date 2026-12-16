@@ -1,0 +1,6 @@
+numpy
+opencv-python-headless
+Pillow>=10.1
+fastapi
+uvicorn[standard]
+python-multipart

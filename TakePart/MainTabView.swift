@@ -31,7 +31,21 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
 /// `GlassTabBar` only because the system bar's glass can't be restyled: the
 /// replica uses `.clear` Liquid Glass so it reads glassier and less frosted.
 struct MainTabView: View {
-    @State private var selection: AppTab = .home
+    @State private var selection: AppTab = Self.startTab
+
+    /// Debug aid: launch with `-startTab trails` to open on a given tab.
+    private static var startTab: AppTab {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "startTab") {
+        case "recent": return .recent
+        case "trails": return .trails
+        case "settings": return .settings
+        default: return .home
+        }
+        #else
+        return .home
+        #endif
+    }
 
     var body: some View {
         TabView(selection: $selection) {
@@ -44,7 +58,7 @@ struct MainTabView: View {
                     .toolbarVisibility(.hidden, for: .tabBar)
             }
             Tab(AppTab.trails.title, systemImage: AppTab.trails.symbol, value: .trails) {
-                ContentUnavailableView("Your Trails", systemImage: "map", description: Text("Trails you’ve explored and ones friends left behind."))
+                TrailsView()
                     .toolbarVisibility(.hidden, for: .tabBar)
             }
             Tab(AppTab.settings.title, systemImage: AppTab.settings.symbol, value: .settings) {
